@@ -336,6 +336,56 @@ main { animation: page-enter .7s cubic-bezier(.22, 1, .36, 1) both; }
 .sticky-contact a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 15px; color: #fffaf4; font-size: 12px; font-weight: 700; transition: background .2s ease; }
 .sticky-contact a + a { border-left: 1px solid rgba(255,255,255,.24); background: var(--clay); }
 .sticky-contact a:hover { background: #6b3524; }.sticky-contact a + a:hover { background: var(--clay-dark); }
+
+.whatsapp-link {
+  --mark-size: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.whatsapp-mark {
+  display: block;
+  flex: none;
+  width: var(--mark-size);
+  height: var(--mark-size);
+}
+.whatsapp-link:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.whatsapp-float {
+  --mark-size: clamp(48px, 4vw, 56px);
+  position: fixed;
+  z-index: 35;
+  top: 50%;
+  right: max(clamp(14px, 1.7vw, 26px), calc(env(safe-area-inset-right, 0px) + 10px));
+  transform: translateY(-50%);
+  border-radius: 16%;
+  box-shadow: 0 4px 18px rgb(18 63 43 / 25%);
+}
+.whatsapp-float:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
+body:has(.nav-open) .whatsapp-float { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp-float::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid #25d366;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: whatsapp-pulse 2.6s ease-out infinite;
+  }
+  .whatsapp-float:is(:hover, :focus-visible)::before { animation-play-state: paused; }
+}
+@keyframes whatsapp-pulse {
+  from { opacity: .85; transform: scale(1); }
+  72%, to { opacity: 0; transform: scale(1.34); }
+}
+
 @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hero-copy-in { from { opacity: .9; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes hero-photo-in { from { transform: scale(1.025); } to { transform: scale(1); } }
