@@ -364,9 +364,10 @@ main { animation: page-enter .7s cubic-bezier(.22, 1, .36, 1) both; }
   top: 50%;
   right: max(clamp(14px, 1.7vw, 26px), calc(env(safe-area-inset-right, 0px) + 10px));
   transform: translateY(-50%);
-  border-radius: 16%;
+  border-radius: 50%;
   box-shadow: 0 4px 18px rgb(18 63 43 / 25%);
 }
+.whatsapp-float .whatsapp-mark { border-radius: inherit; }
 .whatsapp-float:focus-visible { outline: 3px solid var(--ink); outline-offset: 5px; }
 body:has(.nav-open) .whatsapp-float { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
