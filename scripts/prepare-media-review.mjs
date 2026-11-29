@@ -1,0 +1,7 @@
+import { writeFile } from 'node:fs/promises';
+if (process.env.VERCEL_ENV !== 'preview' || process.env.VERCEL_GIT_COMMIT_REF !== 'qa/media-854ed340e1d6' || process.env.SUPABASE_URL?.replace(/\/$/,'') !== 'https://pohsefmowgthjskmbkyg.supabase.co') throw Error('This branch serves one isolated Preview only');
+const headers={apikey:process.env.SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+process.env.SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json'};
+const root='https://pohsefmowgthjskmbkyg.supabase.co/storage/v1/bucket', id='qa-media-854ed340e1d6';let check=await fetch(root+'/'+id,{headers});
+if (!check.ok) {const created=await fetch(root,{method:'POST',headers,body:JSON.stringify({id,name:id,public:false,file_size_limit:262144,allowed_mime_types:['application/json']})});if(!created.ok)throw Error('Private QA metadata bucket: '+created.status);check=await fetch(root+'/'+id,{headers});}
+if(!check.ok||(await check.json()).public!==false)throw Error('QA records must be private');
+await writeFile('public/media-qa-manifest.json',JSON.stringify([{"key":"qa-isolated/media-854ed340e1d6/test-1.png","bytes":576413,"sha256":"1b630d46f291d6ad137b416b2c054e4de32749434568e7e9075d53c903ef3da5","thumbnailBytes":12314},{"key":"qa-isolated/media-854ed340e1d6/test-2.png","bytes":638951,"sha256":"a9e94e90af898482e48037aec5d16c2fc005be85faf93a5ca3d6d7177c5db15c","thumbnailBytes":11594},{"key":"qa-isolated/media-854ed340e1d6/test-3.png","bytes":704609,"sha256":"07e592a6dfe40d9814e74dcda89a53dda47d79961b00f3d0b3024eb19eba206c","thumbnailBytes":12882}]));

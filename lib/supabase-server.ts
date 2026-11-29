@@ -1,4 +1,5 @@
 import "server-only";
+import { reviewRequest } from "@/lib/review-only";
 
 type Json = Record<string, unknown>;
 const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -11,6 +12,9 @@ export function supabaseUrl() {
 }
 
 export async function supabaseRequest(path: string, init: RequestInit = {}) {
+  return reviewRequest(path, init, previewStorageRequest);
+}
+async function previewStorageRequest(path: string, init: RequestInit = {}) {
   if (!url || !serviceKey) throw new Error("Supabase is not configured.");
   const headers = new Headers(init.headers);
   headers.set("apikey", serviceKey);
