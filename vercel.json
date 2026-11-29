@@ -1,0 +1,1 @@
+{"buildCommand":"node scripts/media-qa-stage.mjs && pnpm run build"}
