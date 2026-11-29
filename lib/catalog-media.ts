@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
+import { writeAdminThumbnail } from "@/lib/write-admin-thumbnail";
 import { rest, supabaseRequest, supabaseUrl } from "@/lib/supabase-server";
 import type { ProductImage } from "@/lib/retail-types";
 
@@ -39,6 +40,7 @@ export async function copyCatalogImage(image: ProductImage, actorId: string, fal
   if (!mime || !metadata.width || !metadata.height || metadata.width > 30000 || metadata.height > 30000) throw new Error("源图片格式或尺寸无效。");
   const storagePath = `alibaba/${name}.${metadata.format}`;
   const publicUrl = `${supabaseUrl()}/storage/v1/object/public/website-media/${storagePath}`;
+  await writeAdminThumbnail(storagePath, bytes);
   const alreadyUploaded = await fetch(publicUrl, { method: "HEAD", signal: AbortSignal.timeout(12000) });
   if (!alreadyUploaded.ok) await supabaseRequest(`storage/v1/object/website-media/${storagePath}`, { method: "POST", headers: { "Content-Type": mime, "x-upsert": "false" }, body: bytes });
   await rest("media_assets", { method: "POST", body: JSON.stringify({ file_name: `${name}-${metadata.width}x${metadata.height}`, storage_path: storagePath, public_url: publicUrl, mime_type: mime, byte_size: bytes.length, asset_kind: "image", alt_text: alt, uploaded_by: actorId }) });

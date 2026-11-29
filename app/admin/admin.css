@@ -194,6 +194,10 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .admin-media-list { display: grid; margin-top: 12px; }
 .admin-media-item { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; border-top: 1px solid #eee6dc; padding: 19px 0; }
 .admin-media-preview { display: grid; place-items: center; width: 120px; height: 90px; border-radius: 4px; background: #f1ede6; color: var(--admin-muted); font-size: 13px; font-weight: 700; overflow: hidden; }
+.admin-image-thumbnail { display: inline-grid; place-items: center; width: 100%; vertical-align: middle; }
+.admin-image-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+.admin-thumbnail-actions { display: grid; gap: 4px; text-align: center; font-size: 12px; }
+.admin-thumbnail-actions button, .admin-thumbnail-actions a { font: inherit; color: var(--admin-green); }
 .admin-media-preview img { width: 100%; height: 100%; object-fit: contain; }
 .admin-media-information { min-width: 0; }
 .admin-media-information h3 { margin: 0; overflow-wrap: anywhere; font-size: 14px; }

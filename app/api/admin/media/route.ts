@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import { writeAdminThumbnail } from "@/lib/write-admin-thumbnail";
 import { canManageContent, getAdminSession } from "@/lib/admin-session";
 import { rest, supabaseRequest, supabaseUrl, rpc } from "@/lib/supabase-server";
 import { isSameOrigin, requestBodyTooLarge } from "@/lib/request-security";
@@ -49,6 +50,7 @@ export async function POST(request:Request) {
   if (!validSignature(file, bytes)) return NextResponse.json({ message: "文件格式与文件内容不一致。" }, { status: 400 });
   const path=`${new Date().toISOString().slice(0,10)}/${randomUUID()}-${clean(file.name)}`;
   try {
+    if (file.type.startsWith("image/")) await writeAdminThumbnail(path, bytes);
     await supabaseRequest(`storage/v1/object/website-media/${path}`,{method:"POST",headers:{"Content-Type":file.type,"x-upsert":"false"},body:bytes});
     const publicUrl=`${supabaseUrl()}/storage/v1/object/public/website-media/${path}`;
     const asset_kind=file.type.startsWith("image/")?"image":file.type==="application/pdf"?"document":"spreadsheet";

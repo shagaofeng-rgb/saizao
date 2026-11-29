@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { AdminImagePreview, useUploadedPreviews } from "@/components/admin/AdminImagePreview";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -18,6 +18,7 @@ const slugFromTitle = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+
 
 export function ProductCreateForm() {
   const router = useRouter();
+  const previews = useUploadedPreviews();
   const [form, setForm] = useState(initial), [gallery, setGallery] = useState<ProductImage[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>("basic"), [slugEdited, setSlugEdited] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]), [categoryState, setCategoryState] = useState<"loading" | "ready" | "error">("loading");
@@ -65,6 +66,10 @@ export function ProductCreateForm() {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.data?.public_url) throw new Error(result.message || "上传未完成，请重试。");
         const url = String(result.data.public_url);
+        if (target !== "attachmentUrl") {
+          if (target !== "gallery") previews.forget(form[target]);
+          previews.remember(url, file);
+        }
         if (target === "gallery") setGallery((current) => [...current, { url, alt: form.title.trim() }]);
         else update(target, url);
         uploaded++;
@@ -107,9 +112,9 @@ export function ProductCreateForm() {
       <section id="product-panel-images" role="tabpanel" aria-labelledby="product-tab-images" hidden={activeTab !== "images"} className="admin-editor admin-product-section">
         <h2>产品图片与资料</h2><p className="admin-panel-subtitle">图片支持 JPG、PNG、WebP、AVIF，单个文件不超过 4MB。图集最多 12 张。</p>
         <fieldset className="admin-product-fields" disabled={busy}>
-          <div className="admin-form-grid">{([{ field: "coverUrl", label: "产品主图", note: "用于产品列表和商品主图" }, { field: "heroUrl", label: "详情首屏图片", note: "用于产品详情页首屏展示" }] as const).map(({ field, label, note }) => <div className="admin-product-image-field" key={field}><label>{label}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => void upload(e, field)} /><small>{note}</small></label><div className="admin-product-image-preview">{form[field] ? <Image src={form[field]} alt={form.title || label} width={440} height={280} sizes="(max-width: 860px) 90vw, 40vw" /> : <span><ImageSquare aria-hidden="true" />尚未上传</span>}</div>{form[field] && <button type="button" className="admin-row-action" onClick={() => update(field, "")}><Trash aria-hidden="true" />移除图片</button>}</div>)}</div>
+          <div className="admin-form-grid">{([{ field: "coverUrl", label: "产品主图", note: "用于产品列表和商品主图" }, { field: "heroUrl", label: "详情首屏图片", note: "用于产品详情页首屏展示" }] as const).map(({ field, label, note }) => <div className="admin-product-image-field" key={field}><label>{label}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => void upload(e, field)} /><small>{note}</small></label><div className="admin-product-image-preview">{form[field] ? <AdminImagePreview src={form[field]} localFile={previews.files[form[field]]} alt={form.title || label} width={440} height={280} /> : <span><ImageSquare aria-hidden="true" />尚未上传</span>}</div>{form[field] && <button type="button" className="admin-row-action" onClick={() => { previews.forget(form[field]); update(field, ""); }}><Trash aria-hidden="true" />移除图片</button>}</div>)}</div>
           <label className="admin-product-gallery-label">产品图集<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => void upload(e, "gallery")} /><small>可一次选择多张图片；已添加 {gallery.length}/12 张。</small></label>
-          {gallery.length > 0 && <div className="admin-product-gallery">{gallery.map((image, index) => <article key={image.url}><Image src={image.url} alt={image.alt || `产品图 ${index + 1}`} width={220} height={170} sizes="(max-width: 600px) 90vw, 220px" /><label>图片说明<input value={image.alt} maxLength={180} onChange={(e) => setGallery((current) => current.map((item, at) => at === index ? { ...item, alt: e.target.value } : item))} /></label><button type="button" className="admin-row-action" onClick={() => setGallery((current) => current.filter((_, at) => at !== index))}><Trash aria-hidden="true" />移除</button></article>)}</div>}
+          {gallery.length > 0 && <div className="admin-product-gallery">{gallery.map((image, index) => <article key={image.url}><AdminImagePreview src={image.url} localFile={previews.files[image.url]} alt={image.alt || `产品图 ${index + 1}`} width={220} height={170} /><label>图片说明<input value={image.alt} maxLength={180} onChange={(e) => setGallery((current) => current.map((item, at) => at === index ? { ...item, alt: e.target.value } : item))} /></label><button type="button" className="admin-row-action" onClick={() => { previews.forget(image.url); setGallery((current) => current.filter((_, at) => at !== index)); }}><Trash aria-hidden="true" />移除</button></article>)}</div>}
           <label>产品资料（PDF）<input type="file" accept="application/pdf" onChange={(e) => void upload(e, "attachmentUrl")} /></label>{form.attachmentUrl && <div className="admin-row-actions"><a className="admin-row-action" href={form.attachmentUrl} target="_blank" rel="noopener noreferrer">查看已上传资料</a><button type="button" className="admin-row-action" onClick={() => update("attachmentUrl", "")}>移除资料</button></div>}
         </fieldset>
       </section>
