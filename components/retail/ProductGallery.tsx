@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { officialPackagingImage } from "@/lib/brand-assets";
 import type { ProductImage } from "@/lib/retail-types";
 
 export function ProductGallery({ images, title }: { images: ProductImage[]; title: string }) {
@@ -20,7 +21,7 @@ export function ProductGallery({ images, title }: { images: ProductImage[]; titl
         aria-label={`View image ${index + 1} of ${images.length}`}
         aria-pressed={index === activeIndex}
         onClick={() => setActiveIndex(index)}
-      ><Image src={image.url} alt="" fill unoptimized={process.env.NODE_ENV === "development"} sizes="(max-width: 650px) 72px, 100px" /></button>)}
+      ><Image src={image.url} alt="" fill unoptimized={image.url === officialPackagingImage.url || process.env.NODE_ENV === "development"} sizes="(max-width: 650px) 72px, 100px" /></button>)}
     </div>}
     <div className="retail-product-stage">
       <Image
@@ -29,8 +30,9 @@ export function ProductGallery({ images, title }: { images: ProductImage[]; titl
         alt={active.alt || title}
         fill
         preload={activeIndex === 0}
-        unoptimized={process.env.NODE_ENV === "development"}
+        unoptimized={active.url === officialPackagingImage.url || process.env.NODE_ENV === "development"}
         sizes="(max-width: 900px) 100vw, 48vw"
+        style={{ maxWidth: active.width, maxHeight: active.height, margin: "auto" }}
       />
       {images.length > 1 && <span className="retail-product-image-count" aria-live="polite">{activeIndex + 1} / {images.length}</span>}
     </div>

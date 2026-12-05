@@ -1,0 +1,75 @@
+/* Intro and scroll motion use transforms so the surrounding layout stays stable. */
+@keyframes intro-rise {
+  from { opacity: .74; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes intro-photo {
+  from { transform: scale(1.035); }
+  to { transform: scale(1); }
+}
+
+@keyframes gallery-switch {
+  from { opacity: .5; transform: scale(.99); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > * {
+    animation: intro-rise .56s cubic-bezier(.2, .65, .3, 1) both;
+  }
+
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > :nth-child(2) { animation-delay: .06s; }
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > :nth-child(3) { animation-delay: .12s; }
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy) > :nth-child(n + 4) { animation-delay: .18s; }
+  .hero-copy > .proof-row { animation-delay: .22s; }
+
+  :is(.hero-image-wrap .cover-image, .page-hero-photo, .listing-hero-visual .cover-image, .market-hero-map img) {
+    animation: intro-photo .9s cubic-bezier(.2, .65, .3, 1) both;
+  }
+
+  .scroll-reveal[data-visible="true"]:not(:focus-within) {
+    animation: intro-rise .62s var(--reveal-delay, 0ms) cubic-bezier(.2, .65, .3, 1) both;
+  }
+
+  .retail-product-stage img { animation: gallery-switch .28s ease-out both; }
+
+  :is(.application-card, .retail-catalog-grid article, .retail-related a) {
+    transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+  }
+
+  :is(.retail-catalog-image img, .retail-related a img) { transition: transform .36s cubic-bezier(.2, .65, .3, 1); }
+}
+
+:is(.application-card, .retail-catalog-grid article, .retail-related a):focus-within {
+  border-color: #bd947c;
+  box-shadow: 0 8px 24px rgb(70 43 25 / 11%);
+}
+
+:is(.application-card, .retail-catalog-grid article, .retail-related a):active { border-color: var(--clay); }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.application-card, .retail-catalog-grid article, .retail-related a):hover {
+    border-color: #bd947c;
+    box-shadow: 0 12px 30px rgb(70 43 25 / 12%);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.application-card, .retail-catalog-grid article, .retail-related a):hover {
+    transform: translateY(-3px);
+  }
+
+  .retail-catalog-grid article:hover .retail-catalog-image img,
+  .retail-related a:hover img { transform: scale(1.025); }
+
+  :is(.application-card:hover .card-image, .showcase-card:hover .cover-image,
+    .event-gallery figure:hover .cover-image) { transform: scale(1.035); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+  .button:is(:hover, :active, :focus-visible),
+  .capability-grid article:hover,
+  .showcase-card:hover .cover-image { transform: none; }
+}

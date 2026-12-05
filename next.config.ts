@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 85],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [{ protocol: "https", hostname: "pohsefmowgthjskmbkyg.supabase.co", pathname: "/storage/v1/object/public/website-media/**" }],
   },

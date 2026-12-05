@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, CaretDown, List, ShoppingBag, X } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { applications, primaryNav } from "@/lib/site-data";
 import { readCart } from "@/lib/retail-cart";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type NavigationMenu = "products" | "applications";
 
@@ -144,10 +144,7 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" ref={headerRef}>
-      <Link className="logo-lockup" href="/" aria-label="Sai Zhao Fragrance home">
-        <Image src="/images/sai-zhao-logo.png" alt="" width={96} height={96} loading="eager" />
-        <span>Sai Zhao<br /><small>FRAGRANCE</small></span>
-      </Link>
+      <BrandLogo />
       <button ref={menuToggleRef} className="menu-toggle" type="button" onClick={() => open ? closeNavigation() : setOpen(true)} aria-expanded={open} aria-controls="primary-navigation" aria-label={open ? "Close menu" : "Open menu"}>
         {open ? <X size={24} /> : <List size={24} />}
       </button>
