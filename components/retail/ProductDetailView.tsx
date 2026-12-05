@@ -4,10 +4,11 @@ import { ArrowRight, CheckCircle, DownloadSimple, Flask, ShoppingCart, Thermomet
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { ProductCardPhoto } from "@/components/retail/ProductCardPhoto";
 import { ProductGallery } from "@/components/retail/ProductGallery";
 import { ProductPurchase } from "@/components/retail/ProductPurchase";
-import { officialPackagingImage } from "@/lib/brand-assets";
-import { updatedPackagingImage } from "@/lib/packaging-media";
+import { isLocalProductArtwork } from "@/lib/brand-assets";
+import { displayProductImage } from "@/lib/product-media";
 import { productDisplayTitle } from "@/lib/retail-display";
 import { formatMoney, type DetailRow, type ProductImage, type RetailProduct } from "@/lib/retail-types";
 import { checkoutReady } from "@/lib/paypal";
@@ -42,13 +43,14 @@ const factLabels = [
 ];
 
 function ProductDescriptionImage({ image, fallbackAlt }: { image: ProductImage; fallbackAlt: string }) {
-  const visual = updatedPackagingImage(image);
+  const visual = displayProductImage(image);
+  const displayWidth = Math.min(visual.width || 932, 932);
   return (
     <Image src={visual.url} alt={visual.alt || fallbackAlt}
       width={visual.width || 1200} height={visual.height || 1200}
       style={{ maxWidth: visual.width }}
-      sizes="(max-width: 980px) calc(100vw - 48px), 932px"
-      unoptimized={visual.url === officialPackagingImage.url} />
+      sizes={`(max-width: ${displayWidth + 48}px) calc(100vw - 48px), ${displayWidth}px`}
+      unoptimized={isLocalProductArtwork(visual.url)} />
   );
 }
 
@@ -60,9 +62,11 @@ export function ProductDetailView({ product, related = [], preview = false }: { 
   const images = [
     ...(heroImage ? [heroImage] : []),
     ...product.gallery,
-  ].map(updatedPackagingImage).filter((image, index, all) => image.url && all.findIndex((other) => other.url === image.url) === index).slice(0, 12);
-  const packaging = detail.packagingImage && updatedPackagingImage({ url: detail.packagingImage, alt: product.is_demo ? "Illustrative packaging range" : `${displayTitle} packaging` });
-  const brandedPackaging = packaging && packaging.url === officialPackagingImage.url;
+  ].map(displayProductImage).filter((image, index, all) => image.url && all.findIndex((other) => other.url === image.url) === index).slice(0, 12);
+  const packaging = detail.packagingImage ? displayProductImage({
+    url: detail.packagingImage,
+    alt: product.is_demo ? "Illustrative packaging range" : `${displayTitle} packaging`,
+  }) : undefined;
   const technical = uniqueTechnical(detail.technical);
   const distinctCopy = (value?: string) => {
     const normalized = value?.trim().toLowerCase();
@@ -136,13 +140,17 @@ export function ProductDetailView({ product, related = [], preview = false }: { 
     {hasLogistics && <ScrollReveal as="section" className="retail-logistics-grid">
       {(packaging || detail.packagingIntro) && <div className="retail-panel">
         <h2>Packaging sizes</h2>
-        {brandedPackaging ? (
-          <figure className="retail-packaging-chart">
-            <Image src={officialPackagingImage.url} alt={officialPackagingImage.alt}
-              width={officialPackagingImage.width} height={officialPackagingImage.height} unoptimized />
-            <figcaption><a className="text-link" href={officialPackagingImage.url} target="_blank" rel="noopener noreferrer">View full-size chart <ArrowRight size={15} /></a></figcaption>
-          </figure>
-        ) : packaging && <div className="retail-packaging-image"><Image src={packaging.url} alt={packaging.alt} fill sizes="(max-width: 700px) 100vw, 33vw" /></div>}
+        {packaging && (
+          packaging.width && packaging.height ? (
+            <figure className="retail-packaging-chart">
+              <Image src={packaging.url} alt={packaging.alt} width={packaging.width} height={packaging.height}
+                style={{ maxWidth: packaging.width }}
+                sizes="(max-width: 700px) 90vw, 45vw"
+                unoptimized={isLocalProductArtwork(packaging.url)} />
+              <figcaption><a className="text-link" href={packaging.url} target="_blank" rel="noopener noreferrer">View full-size chart <ArrowRight size={15} /></a></figcaption>
+            </figure>
+          ) : <div className="retail-packaging-image"><Image src={packaging.url} alt={packaging.alt} fill sizes="(max-width: 700px) 100vw, 33vw" /></div>
+        )}
         {detail.packagingIntro && <p>{detail.packagingIntro}</p>}
       </div>}
       {detail.storage.length > 0 && <div className="retail-panel"><h2>Storage advice</h2><ul className="retail-icon-bullets">{detail.storage.map((item) => <li key={item}><Thermometer size={20}/>{item}</li>)}</ul></div>}
@@ -158,7 +166,8 @@ export function ProductDetailView({ product, related = [], preview = false }: { 
     </section>}
     {related.length > 0 && <section className="retail-related"><h2>Related products</h2><div>{related.map((item) => {
       const availableVariant = item.retail_enabled ? item.variants.find((variant) => variant.is_active && variant.stock_quantity > variant.reserved_quantity) : null;
-      return <Link href={`/products/${item.slug}`} key={item.id}><div>{(item.cover_url || item.hero_url) && <Image src={(item.cover_url || item.hero_url)!} alt={item.title} fill sizes="(max-width: 700px) 45vw, 20vw" />}</div><h3>{item.title}</h3><span>{availableVariant ? formatMoney(availableVariant.price_minor, availableVariant.currency) : "Explore product"}</span></Link>;
+      const cover = item.cover_url || item.hero_url;
+      return <Link href={`/products/${item.slug}`} key={item.id}><div>{cover && <ProductCardPhoto src={cover} gallery={item.gallery} alt={item.title} sizes="(max-width: 700px) 45vw, 20vw" />}</div><h3>{item.title}</h3><span>{availableVariant ? formatMoney(availableVariant.price_minor, availableVariant.currency) : "Explore product"}</span></Link>;
     })}</div></section>}
   </main><SiteFooter /></>;
 }

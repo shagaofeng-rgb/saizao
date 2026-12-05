@@ -185,7 +185,8 @@
 .retail-packaging-chart { width: min(100%, 640px); margin: 0 0 14px; }
 .retail-packaging-chart img { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 6px; }
 .retail-packaging-chart .text-link { min-height: 44px; width: fit-content; margin: 4px 0 0; }
-.retail-related a > div { overflow: hidden; }
+.retail-related a > div { overflow: hidden; background: var(--cream); }
+.retail-related .retail-card-photo { object-fit: contain; }
 .retail-detail .retail-notes{display:grid;gap:12px}
 .retail-detail .retail-notes dl{margin:0}
 .retail-detail .retail-brief-band{max-width:1380px;margin:36px auto}

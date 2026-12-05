@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { ArrowRight, CaretDown } from "@phosphor-icons/react/dist/ssr";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ProductCardPhoto } from "@/components/retail/ProductCardPhoto";
 import { catalogPageSize, getPublishedProductCategories, getRetailCatalogPage } from "@/lib/retail-data";
 import { formatMoney } from "@/lib/retail-types";
 import { productDisplayTitle } from "@/lib/retail-display";
@@ -92,7 +92,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
           const image = item.cover_url || item.hero_url;
           const displayTitle = productDisplayTitle(item);
           const summary = item.summary?.trim();
-          return <article key={item.id}><Link href={`/products/${item.slug}`} prefetch={false}><div className="retail-catalog-image">{image ? <Image src={image} alt={item.gallery.find((photo) => photo.url === image)?.alt || displayTitle} fill sizes="(max-width: 650px) 88vw, (max-width: 1050px) 45vw, 29vw" /> : <span className="retail-catalog-no-image">Product image unavailable</span>}</div><div className="retail-catalog-copy">{item.content_categories?.name && <small>{item.content_categories.name}</small>}<h2 title={item.title}>{displayTitle}</h2>{summary && summary.length >= 35 && summary.toLowerCase() !== displayTitle.toLowerCase() && <p>{summary}</p>}<div>{item.retail_enabled && variant && <strong>From {formatMoney(variant.price_minor, variant.currency)}</strong>}<span>View product <ArrowRight size={16} /></span></div></div></Link></article>;
+          return <article key={item.id}><Link href={`/products/${item.slug}`} prefetch={false}><div className="retail-catalog-image">{image ? <ProductCardPhoto src={image} gallery={item.gallery} alt={displayTitle} sizes="(max-width: 650px) 88vw, (max-width: 1050px) 45vw, 29vw" /> : <span className="retail-catalog-no-image">Product image unavailable</span>}</div><div className="retail-catalog-copy">{item.content_categories?.name && <small>{item.content_categories.name}</small>}<h2 title={item.title}>{displayTitle}</h2>{summary && summary.length >= 35 && summary.toLowerCase() !== displayTitle.toLowerCase() && <p>{summary}</p>}<div>{item.retail_enabled && variant && <strong>From {formatMoney(variant.price_minor, variant.currency)}</strong>}<span>View product <ArrowRight size={16} /></span></div></div></Link></article>;
         })}</section>
         {pages > 1 && <nav className="retail-catalog-pagination" aria-label="Product pages">
           {page > 1 ? <Link href={catalogHref(query, category, page - 1)}>Previous</Link> : <span className="retail-page-disabled">Previous</span>}

@@ -12,3 +12,14 @@ export const officialPackagingImage = {
   width: 800,
   height: 800,
 };
+
+export const samplingGuideImage = {
+  url: "/images/retail/fragrance-sampling-guide.webp",
+  alt: "Sai Zhao fragrance samples, bulk supply options and custom fragrance development",
+  width: 1200,
+  height: 1200,
+};
+
+export function isLocalProductArtwork(url: string) {
+  return url === officialPackagingImage.url || url === samplingGuideImage.url;
+}
