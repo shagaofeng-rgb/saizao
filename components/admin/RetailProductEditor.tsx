@@ -9,7 +9,7 @@ const toRows = (value: { label: string; value: string }[]) => value.map((v) => `
 const fromRows = (value: string) => value.split("\n").map((line) => { const i = line.indexOf(":"); return { label: i < 0 ? line : line.slice(0, i), value: i < 0 ? "" : line.slice(i + 1).replace(/^ /, "") }; });
 const toLines = (value: string[]) => value.join("\n");
 const fromLines = (value: string) => value.split("\n");
-export function RetailProductEditor({ id, canPublish }: { id: string; canPublish: boolean }) {
+export function RetailProductEditor({ id, canPublish, canDistribute = false }: { id: string; canPublish: boolean; canDistribute?: boolean }) {
   const [product, setProduct] = useState<RetailProduct | null>(null);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [revisions, setRevisions] = useState<{ id: string; created_at: string }[]>([]);
@@ -43,7 +43,7 @@ export function RetailProductEditor({ id, canPublish }: { id: string; canPublish
     const result = await response.json(); setBusy(false); setMessage(response.ok ? "已保存。可打开预览检查页面。" : result.message ?? "保存失败。");
     if (response.ok) { const fresh = await fetch(`/api/admin/retail/products/${id}`, { cache: "no-store" }); const updated = await fresh.json(); setProduct(updated.data); setRevisions(updated.revisions || []); }
   }
-  return <AdminShell><section id="main-content" className="admin-content admin-content-wide"><header className="admin-header"><div><h1>商品编辑</h1><p className="admin-subtitle">编辑零售商品的文案、图片、规格、库存和详情板块</p></div><div><Link className="admin-primary" href={`/admin/products/preview/${id}`} target="_blank">预览商品页</Link></div></header>
+  return <AdminShell><section id="main-content" className="admin-content admin-content-wide"><header className="admin-header"><div><h1>商品编辑</h1><p className="admin-subtitle">编辑零售商品的文案、图片、规格、库存和详情板块</p></div><div><Link className="admin-primary" href={`/admin/products/preview/${id}`} target="_blank">预览商品页</Link>{canDistribute && product?.status === "published" && !product.is_demo && <> <Link className="admin-primary" href={`/admin/regional?slug=${encodeURIComponent(product.slug)}`}>分发到东南亚站</Link></>}</div></header>
     {!product ? <p>{message || "正在加载商品…"}</p> : <form className="admin-editor retail-admin-editor" onSubmit={save}>
       {product.is_demo && <p className="admin-feedback">这是设计示例草稿，不能直接发布或购买。请用真实产品资料另建商品。</p>}
       {product.source_url && <details><summary>来源记录</summary><p>来源：{product.source_provider === "alibaba" ? "Alibaba" : product.source_provider} · 商品编号：{product.source_id}</p><p>{product.source_synced_at && `采集时间：${new Date(product.source_synced_at).toLocaleString("zh-CN")} · `}<a href={product.source_url} target="_blank" rel="noreferrer">查看源产品</a></p></details>}

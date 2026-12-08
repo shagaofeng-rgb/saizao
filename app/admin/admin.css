@@ -308,3 +308,13 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 @media(max-width:700px){.retail-admin-application{grid-template-columns:70px 1fr}.retail-admin-application img{grid-row:span 3}}
 .retail-admin-order{border:1px solid var(--admin-line);border-radius:5px;margin:12px 0;background:var(--admin-panel)}.retail-admin-order summary{display:grid;grid-template-columns:minmax(125px,1fr) minmax(140px,1fr) minmax(110px,1fr) auto;gap:14px;align-items:center;padding:16px;cursor:pointer;font-size:13px}.retail-admin-order summary::marker{color:var(--admin-green)}.retail-admin-order summary b{color:var(--admin-ink)}.retail-admin-order-details{border-top:1px solid var(--admin-line);padding:16px}.retail-admin-order p,.retail-admin-order li{font-size:13px}.retail-order-actions{display:flex;gap:8px;flex-wrap:wrap}.retail-order-actions input,.retail-order-actions select{min-height:40px;padding:8px;border:1px solid #cbbdad;border-radius:4px;background:#fff;color:var(--admin-ink)}.retail-order-actions button{min-height:40px;padding:8px 15px;border:1px solid var(--admin-green);border-radius:4px;background:var(--admin-green);color:#fff;cursor:pointer}
 @media(max-width:700px){.retail-admin-order summary{grid-template-columns:1fr auto}.retail-admin-order summary span{grid-column:1 / -1}}
+
+.regional-dates { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-block: 12px; }
+.regional-dates label, .regional-language-grid label { display: grid; gap: 6px; }
+.regional-dates input, .regional-dates select, .regional-language-grid textarea { width: 100%; padding: 9px; border: 1px solid #a6b5ac; border-radius: 6px; }
+.regional-report { width: 100%; border-collapse: collapse; }
+.regional-report th, .regional-report td { padding: 10px; border-top: 1px solid #d9e4dc; text-align: left; }
+.regional-language-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%,220px),1fr)); margin-block: 15px; }
+.regional-draft fieldset { border: 1px solid #d3dfd6; border-radius: 8px; min-width: 0; }
+.regional-language-grid textarea { resize: vertical; }
+.regional-approval { display: flex; align-items: start; gap: 7px; margin-top: 14px; }

@@ -79,6 +79,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link key={item.href} className={isActive(item.href) ? "active" : ""} aria-current={isActive(item.href) ? "page" : undefined} href={item.href} onClick={() => setMenuOpen(false)}><item.icon weight="regular" aria-hidden="true" />{item.label}</Link>
           ))}
           {canManageStaff && <><p className="admin-nav-label">系统管理</p>
+            <Link className={isActive("/admin/regional") ? "active" : ""} aria-current={isActive("/admin/regional") ? "page" : undefined} href="/admin/regional" onClick={() => setMenuOpen(false)}><ChartPieSlice weight="regular" aria-hidden="true" />区域站运营</Link>
             <Link className={isActive("/admin/sync") ? "active" : ""} aria-current={isActive("/admin/sync") ? "page" : undefined} href="/admin/sync" onClick={() => setMenuOpen(false)}><ChartPieSlice weight="regular" aria-hidden="true" />数据核验</Link>
             <Link className={isActive("/admin/staff") ? "active" : ""} aria-current={isActive("/admin/staff") ? "page" : undefined} href="/admin/staff" onClick={() => setMenuOpen(false)}><UsersFour weight="regular" aria-hidden="true" />团队账号</Link>
             <Link className={isActive("/admin/audit") ? "active" : ""} aria-current={isActive("/admin/audit") ? "page" : undefined} href="/admin/audit" onClick={() => setMenuOpen(false)}><ShieldCheck weight="regular" aria-hidden="true" />操作记录</Link>
