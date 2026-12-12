@@ -49,6 +49,7 @@ export default async function NewsDetail({ params }: { params: Promise<{ slug: s
         {item.cover_url && <figure className="news-article-cover"><Image src={item.cover_url} alt={item.cover_alt || item.title} width={1600} height={1200} sizes="(max-width: 780px) 100vw, 960px" priority /></figure>}
         {item.excerpt && <p className="news-article-intro">{item.excerpt}</p>}
         <ArticleBody content={item.content} />
+        {item.slug === "woody-perfume-brief-sandalwood-vs-cedarwood" && <p><Link href="/products/ms3777-soft-musk-sandalwood-fragrance-oil">MS3777 Soft Musk Sandalwood →</Link></p>}
         <footer className="news-article-end">
           {item.attachment_url && <a className="text-link" href={item.attachment_url} target="_blank" rel="noreferrer">Download attachment</a>}
           <Link className="button" href="/request-a-quote">Share Your Brief</Link>
