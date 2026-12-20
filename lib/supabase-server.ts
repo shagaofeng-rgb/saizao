@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 
 type Json = Record<string, unknown>;
 const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -22,6 +23,12 @@ export async function supabaseRequest(path: string, init: RequestInit = {}) {
   if (!response.ok) {
     const requestId = response.headers.get("x-request-id") ?? "unknown";
     throw new Error(`Supabase request failed (${response.status}, request ${requestId}).`);
+  }
+  // A category change also changes product cards and article navigation.
+  // Invalidate immediately after the successful write, before any audit call.
+  if (init.method && /^(POST|PATCH|PUT|DELETE)$/i.test(init.method)
+      && /^rest\/v1\/(products|articles|content_categories|regional_sea_publications|rpc\/admin_save_retail_product_if_current)(?:\?|$)/.test(path)) {
+    revalidateTag("published-catalog", { expire: 0 });
   }
   return response;
 }

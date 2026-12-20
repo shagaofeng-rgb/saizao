@@ -1,3 +1,5 @@
+import { cache } from "react";
+import { publishedPage } from "./public-read-cache";
 import "server-only";
 import { isSupabaseConfigured, rest } from "@/lib/supabase-server";
 
@@ -19,7 +21,17 @@ async function list(table:"products"|"articles") {
   } catch { return [] as PublishedItem[]; }
 }
 export const publishedProducts=()=>list("products");
-export const publishedArticles=()=>list("articles");
+export const publishedArticles = cache(async () => {
+  if (!isSupabaseConfigured()) return [];
+  try {
+    const fields = "id,title,slug,excerpt,cover_url,cover_alt,article_type,content_categories(name)";
+    const response = await publishedPage(`articles?select=${fields}&status=eq.published&order=published_at.desc`, false);
+    return response.rows as Omit<PublishedItem, "content">[];
+  } catch (error) {
+    console.error("[news] public index unavailable", { type: error instanceof Error ? error.name : "unknown" });
+    return [];
+  }
+});
 
 export async function publishedArticleSlugs(): Promise<{ slug: string; published_at: string | null; updated_at: string | null }[]> {
   if (!isSupabaseConfigured()) return [];
