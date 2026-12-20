@@ -112,7 +112,8 @@ export async function getPublishedRetailProductEntries() {
   type ProductEntry = { slug: string; published_at: string | null; updated_at: string | null };
   const products: ProductEntry[] = [];
   for (let offset = 0; ; offset += 500) {
-    const { data } = await rest<ProductEntry[]>(`products?select=slug,published_at,updated_at&status=eq.published&is_demo=eq.false&order=published_at.desc,id.desc&limit=500&offset=${offset}`);
+    const { rows } = await publishedPage(`products?select=slug,published_at,updated_at&status=eq.published&is_demo=eq.false&order=published_at.desc,id.desc&limit=500&offset=${offset}`, false);
+    const data = rows as ProductEntry[];
     products.push(...data);
     if (data.length < 500) return products;
   }

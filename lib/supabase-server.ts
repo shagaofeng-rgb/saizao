@@ -1,5 +1,5 @@
 import "server-only";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 type Json = Record<string, unknown>;
 const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -29,6 +29,17 @@ export async function supabaseRequest(path: string, init: RequestInit = {}) {
   if (init.method && /^(POST|PATCH|PUT|DELETE)$/i.test(init.method)
       && /^rest\/v1\/(products|articles|content_categories|regional_sea_publications|rpc\/admin_save_retail_product_if_current)(?:\?|$)/.test(path)) {
     revalidateTag("published-catalog", { expire: 0 });
+    // A prerendered empty index can predate the first tagged Supabase read.
+    // Refresh it even if that build never recorded the catalog tag.
+    if (!/^rest\/v1\/(products|rpc\/admin_save_retail_product_if_current)(?:\?|$)/.test(path)) {
+      revalidatePath("/news");
+      revalidatePath("/news/[slug]", "page");
+    }
+    if (!/^rest\/v1\/articles(?:\?|$)/.test(path)) {
+      revalidatePath("/products");
+      revalidatePath("/products/[slug]", "page");
+    }
+    revalidatePath("/sitemap.xml");
   }
   return response;
 }

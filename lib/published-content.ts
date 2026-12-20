@@ -37,7 +37,8 @@ export async function publishedArticleSlugs(): Promise<{ slug: string; published
   if (!isSupabaseConfigured()) return [];
   const articles: { slug: string; published_at: string | null; updated_at: string | null }[] = [];
   for (let offset = 0; ; offset += 500) {
-    const page = (await rest<{ slug: string; published_at: string | null; updated_at: string | null }[]>(`articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc,id.desc&limit=500&offset=${offset}`)).data;
+    const { rows } = await publishedPage(`articles?select=slug,published_at,updated_at&status=eq.published&order=published_at.desc,id.desc&limit=500&offset=${offset}`, false);
+    const page = rows as typeof articles;
     articles.push(...page);
     if (page.length < 500) return articles;
   }
