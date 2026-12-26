@@ -1,3 +1,4 @@
+import { publishedPage } from "./public-read-cache";
 import "server-only";
 import { cache } from "react";
 import { isSupabaseConfigured, rest } from "@/lib/supabase-server";
@@ -64,11 +65,11 @@ export async function getPublishedProductCategories(): Promise<ProductCategory[]
   try {
     const categories: ProductCategory[] = [];
     for (let offset = 0; ; offset += 500) {
-      const response = await rest<ProductCategory[]>(
-        `content_categories?select=id,name,slug,parent_id,sort_order&content_kind=eq.product&is_enabled=eq.true&show_in_nav=eq.true&deleted_at=is.null&order=sort_order.asc,name.asc&limit=500&offset=${offset}`,
+      const response = await publishedPage(
+        `content_categories?select=id,name,slug,parent_id,sort_order&content_kind=eq.product&is_enabled=eq.true&show_in_nav=eq.true&deleted_at=is.null&order=sort_order.asc,name.asc&limit=500&offset=${offset}`, false,
       );
-      categories.push(...response.data);
-      if (response.data.length < 500) break;
+      categories.push(...response.rows as ProductCategory[]);
+      if (response.rows.length < 500) break;
     }
     return categories.filter((category) => !category.parent_id).flatMap((parent) => [parent, ...categories.filter((category) => category.parent_id === parent.id)]);
   } catch { return []; }
@@ -90,13 +91,19 @@ export async function getRetailCatalogPage({ query = "", category = "", page = 1
     const term = query.trim().replace(/[,%()*]/g, "").slice(0, 80);
     const searchFilter = term ? `&title=ilike.*${encodeURIComponent(term)}*` : "";
     const base = `products?select=${productSelect}&status=eq.published&is_demo=eq.false${categoryFilter}${searchFilter}&order=published_at.desc,id.desc`;
-    const load = (pageNumber: number) => rest<ProductRow[]>(`${base}&limit=${catalogPageSize}&offset=${(pageNumber - 1) * catalogPageSize}`, { headers: { Prefer: "count=exact" } });
+    const load = async (pageNumber: number) => {
+      const path = `${base}&limit=${catalogPageSize}&offset=${(pageNumber - 1) * catalogPageSize}`;
+      // Free-text queries are high-cardinality and may contain private input.
+      if (!term) return publishedPage(path, true);
+      const result = await rest<ProductRow[]>(path, { headers: { Prefer: "count=exact" } });
+      return { rows: result.data, total: result.response.headers.get("content-range")?.split("/")[1] };
+    };
     let response = await load(requestedPage);
-    const count = Number(response.response.headers.get("content-range")?.split("/")[1]);
-    const total = Number.isFinite(count) ? count : response.data.length;
+    const count = Number(response.total ?? NaN);
+    const total = Number.isFinite(count) ? count : response.rows.length;
     const actualPage = Math.min(requestedPage, Math.max(1, Math.ceil(total / catalogPageSize)));
     if (actualPage !== requestedPage) response = await load(actualPage);
-    return { items: await hydrateProducts(response.data), total, page: actualPage, unavailable: false };
+    return { items: await hydrateProducts(response.rows as ProductRow[]), total, page: actualPage, unavailable: false };
   } catch { return { items: [], total: 0, page: requestedPage, unavailable: true }; }
 }
 
@@ -105,7 +112,8 @@ export async function getPublishedRetailProductEntries() {
   type ProductEntry = { slug: string; published_at: string | null; updated_at: string | null };
   const products: ProductEntry[] = [];
   for (let offset = 0; ; offset += 500) {
-    const { data } = await rest<ProductEntry[]>(`products?select=slug,published_at,updated_at&status=eq.published&is_demo=eq.false&order=published_at.desc,id.desc&limit=500&offset=${offset}`);
+    const { rows } = await publishedPage(`products?select=slug,published_at,updated_at&status=eq.published&is_demo=eq.false&order=published_at.desc,id.desc&limit=500&offset=${offset}`, false);
+    const data = rows as ProductEntry[];
     products.push(...data);
     if (data.length < 500) return products;
   }
