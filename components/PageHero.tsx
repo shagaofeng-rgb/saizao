@@ -1,24 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/UiIcons";
+import type { SitePhoto } from "@/lib/brand-assets";
 
-export function PageHero({ eyebrow, title, intro, image, imageAlt = "Sai Zhao fragrance development", cta = true, frame = "cover" }: {
+export function PageHero({ eyebrow, title, intro, image, cta = true }: {
   eyebrow: string;
   title: string;
   intro: string;
-  image: string;
-  imageAlt?: string;
+  image: SitePhoto;
   cta?: boolean;
-  frame?: "cover" | "laboratory";
 }) {
-  const laboratory = frame === "laboratory";
+  const panorama = image.width >= image.height * 2;
   return (
-    <section className="page-hero page-hero-animated">
+    <section className={`page-hero page-hero-animated${panorama ? " page-hero--panorama" : ""}`}>
       <div className="page-hero-copy"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="lead">{intro}</p>{cta && <Link className="button" href="/request-a-quote">Share Your Brief <ArrowUpRight size={18} /></Link>}</div>
-      <div className={`page-hero-image${laboratory ? " page-hero-image--laboratory" : ""}`}>
-        <Image src={image} alt={imageAlt} fill preload quality={85}
-          sizes={laboratory ? "(max-width: 780px) 92vw, (max-width: 1440px) 48vw, 690px" : "(max-width: 780px) 110vw, (max-width: 1440px) 62vw, 890px"}
-          className="cover-image page-hero-photo" />
+      <div className="page-hero-image">
+        <Image src={image.src} alt={image.alt} width={image.width} height={image.height} preload quality={85}
+          sizes={panorama ? "(max-width: 1050px) 92vw, (max-width: 1440px) 54vw, 760px" : "(max-width: 780px) 92vw, (max-width: 1440px) 44vw, 610px"}
+          className="site-photo page-hero-photo" />
       </div>
     </section>
   );

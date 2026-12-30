@@ -6,10 +6,11 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { company } from "@/lib/site-data";
+import { entrancePhoto } from "@/lib/brand-assets";
 
 export const metadata: Metadata = { title: "Contact", description: "Start a conversation with Zhejiang Sai Zhao Flavor And Fragrance Co., Ltd.", alternates: { canonical: "/contact" } };
 export default function ContactPage() {
-  return <main id="main-content"><SiteHeader /><PageHero eyebrow="CONTACT" title="Start with the conversation your product needs." intro="Tell us what you are developing and we will guide the inquiry toward the right next step." image="/images/sai-zhao-factory-gate.jpg" imageAlt="Entrance to the Sai Zhao factory" />
+  return <main id="main-content"><SiteHeader /><PageHero eyebrow="CONTACT" title="Start with the conversation your product needs." intro="Tell us what you are developing and we will guide the inquiry toward the right next step." image={entrancePhoto} />
     <section className="contact-details section">
       <article>
         <Phone size={30} weight="light" />

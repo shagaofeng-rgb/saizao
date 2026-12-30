@@ -4,8 +4,8 @@
 }
 
 @keyframes intro-photo {
-  from { transform: scale(1.045); }
-  to { transform: scale(1); }
+  from { opacity: .78; transform: scale(.99); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes gallery-switch {
@@ -39,7 +39,7 @@
     .retail-summary-intro, .quote-hero) > :nth-child(3) { animation-delay: .11s; }
   :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy) > :nth-child(4) { animation-delay: .165s; }
 
-  :is(.hero-image-wrap .cover-image, .page-hero-photo, .listing-hero-visual .cover-image,
+  :is(.hero-image-wrap .site-photo, .page-hero-photo, .listing-hero-visual .site-photo,
     .market-hero-map img, .news-article-cover img) { animation: intro-photo .86s var(--motion-ease) both; }
 
   .scroll-reveal[data-visible="true"]:not(:focus-within) {
@@ -58,8 +58,8 @@
   :is(.application-card, .retail-catalog-grid article, .retail-related a, .capability-grid article) {
     transition: transform .24s var(--motion-ease), box-shadow .24s ease, border-color .24s ease;
   }
-  :is(.retail-catalog-image img, .retail-related a img, .news-index-image img, .card-image) {
-    transition: transform .38s var(--motion-ease);
+  :is(.showcase-card, .news-index-image) {
+    transition: box-shadow .28s var(--motion-ease), transform .28s var(--motion-ease);
   }
   :is(.hero-actions .text-link, .application-card-copy a, .news-index-read) svg {
     transition: transform .23s var(--motion-ease);
@@ -71,9 +71,8 @@
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :is(.application-card, .retail-catalog-grid article, .retail-related a):hover { transform: translateY(-4px); }
-  :is(.retail-catalog-grid article:hover .retail-catalog-image img, .retail-related a:hover img,
-    .application-card:hover .card-image, .news-index-card:hover .news-index-image img,
-    .showcase-card:hover .cover-image, .event-gallery figure:hover .cover-image) { transform: scale(1.028); }
+  :is(.showcase-card, .news-index-image):hover { transform: translateY(-3px); }
+  .news-index-image:hover { box-shadow: 0 12px 29px rgb(70 43 25 / 12%); }
   :is(.hero-actions .text-link, .application-card-copy a, .news-index-read):hover svg { transform: translateX(3px); }
 }
 
@@ -81,6 +80,5 @@
   .scroll-progress { display: none; }
   .page-loading span { animation: none; }
   .button:is(:hover, :active, :focus-visible),
-  .capability-grid article:hover,
-  .showcase-card:hover .cover-image { transform: none; }
+  .capability-grid article:hover { transform: none; }
 }
