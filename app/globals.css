@@ -822,6 +822,7 @@ input::placeholder, textarea::placeholder { color: #75645b; opacity: 1; }
   --frame-radius: 12px;
   --frame-shadow: 0 24px 54px rgb(66 39 25 / 13%);
   --focus-ring: #883c25;
+  --contact-clearance: max(clamp(74px, 6.5vw, 92px), calc(env(safe-area-inset-right, 0px) + 68px));
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -1029,6 +1030,7 @@ input::placeholder, textarea::placeholder { color: #75645b; opacity: 1; }
 }
 
 @media (max-width: 420px) {
+  :root { --contact-clearance: max(66px, calc(env(safe-area-inset-right, 0px) + 60px)); }
   .whatsapp-float { --mark-size: 44px; }
   .hero-actions .text-link { font-size: .74rem; }
 }

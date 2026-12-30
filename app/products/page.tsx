@@ -66,7 +66,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
     </header>
 
     {showFilters && <section className="retail-catalog-tools" aria-label="Find products">
-      <form action="/products" method="get" role="search"><label htmlFor="catalog-search">Search products</label><div><input id="catalog-search" name="q" type="search" defaultValue={query} maxLength={80} placeholder="Search by product name" />{category && <input type="hidden" name="category" value={category} />}<button type="submit">Search</button></div></form>
+      <form action="/products" method="get" role="search"><label htmlFor="catalog-search">Search products</label><div><input id="catalog-search" name="q" type="search" defaultValue={query} maxLength={80} placeholder="Product name" />{category && <input type="hidden" name="category" value={category} />}<button type="submit">Search</button></div></form>
       {categories.length > 0 && <details className="retail-category-filter">
         <summary><span>Category</span><strong>{currentCategory?.name ?? "All products"}</strong><CaretDown size={18} aria-hidden="true" /></summary>
         <nav aria-label="Product categories" className="retail-catalog-categories">
