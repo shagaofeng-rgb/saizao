@@ -96,19 +96,19 @@ export function ProductDetailView({ product, related = [], preview = false }: { 
     {preview && <div className="retail-preview-banner">Admin preview · This draft is not visible to customers. <Link href="/admin/products">Manage products</Link></div>}
     <nav className="retail-detail-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/products">Products</Link><span aria-hidden="true">/</span><span aria-current="page">{displayTitle}</span></nav>
     <section className="retail-top" aria-labelledby="product-title">
-      <ProductGallery images={images} title={displayTitle} />
-      <div className="retail-summary">
-        <div className="retail-summary-intro">
+      <header className="retail-summary-intro">
+        <div className="retail-product-labels">
           {product.content_categories?.name && <p className="retail-category-name">{product.content_categories.name}</p>}
           {product.badge && <span className="retail-badge">{product.badge}</span>}
-          <h1 id="product-title" className={displayTitle.length > 80 ? "retail-title-long" : undefined}>{displayTitle}</h1>
-          {(product.subtitle || applicationText) && <p className="retail-subtitle">{product.subtitle || applicationText}</p>}
-          {description && <p className="retail-description">{description}</p>}
         </div>
-        <div className="retail-summary-details">
-          {facts.length > 0 && <dl className="retail-key-facts">{facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-          <ProductPurchase product={product} preview={preview} checkoutEnabled={checkoutReady()} />
-        </div>
+        <h1 id="product-title" className={displayTitle.length > 80 ? "retail-title-long" : undefined}>{displayTitle}</h1>
+        {(product.subtitle || applicationText) && <p className="retail-subtitle">{product.subtitle || applicationText}</p>}
+      </header>
+      <ProductGallery images={images} title={displayTitle} />
+      <div className="retail-summary-details">
+        {facts.length > 0 && <dl className="retail-key-facts">{facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+        <ProductPurchase product={product} preview={preview} checkoutEnabled={checkoutReady()} />
+        {description && description !== overviewText && <p className="retail-description">{description}</p>}
       </div>
     </section>
 

@@ -58,14 +58,14 @@ export function QuoteForm({ product }: { product?: { slug: string; title: string
     <form className="quote-form" onSubmit={submit} aria-busy={status === "sending"}>
       {product && <p className="quote-product-context">Product of interest: <strong>{product.title}</strong></p>}
       <div className="form-grid">
-        <label>Name <span aria-hidden="true">*</span><input required name="name" autoComplete="name" maxLength={160} placeholder="Your name" /></label>
-        <label>Work email <span aria-hidden="true">*</span><input required type="email" name="email" autoComplete="email" maxLength={254} placeholder="you@company.com" /></label>
-        <label>Company <span aria-hidden="true">*</span><input required name="company" autoComplete="organization" maxLength={220} placeholder="Your company" /></label>
+        <label><span className="field-label">Name <span aria-hidden="true">*</span></span><input required name="name" autoComplete="name" maxLength={160} placeholder="Your name" /></label>
+        <label><span className="field-label">Work email <span aria-hidden="true">*</span></span><input required type="email" name="email" autoComplete="email" maxLength={254} placeholder="you@company.com" /></label>
+        <label><span className="field-label">Company <span aria-hidden="true">*</span></span><input required name="company" autoComplete="organization" maxLength={220} placeholder="Your company" /></label>
         <label>Phone / messaging app<input name="phone" autoComplete="tel" maxLength={80} placeholder="Country code + number" /></label>
         <label>Country or region<input name="country" autoComplete="country-name" maxLength={120} placeholder="Where is the project for?" /></label>
         <label>Application<select name="application" defaultValue=""><option value="">Select an application</option><option>Fine Fragrance</option><option>Candle</option><option>Home Fragrance</option><option>Home & Fabric Care</option><option>Other</option></select></label>
       </div>
-      <label>Project brief <span aria-hidden="true">*</span><textarea required name="brief" minLength={20} maxLength={6000} placeholder="Tell us about the product, target market, scent direction and timing." rows={7} /></label>
+      <label><span className="field-label">Project brief <span aria-hidden="true">*</span></span><textarea required name="brief" minLength={20} maxLength={6000} placeholder="Tell us about the product, target market, scent direction and timing." rows={7} /></label>
       <div className="form-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label className="consent-field"><input required type="checkbox" name="privacyAccepted" value="yes" /> <span>I agree that Sai Zhao may use these details to respond to this project enquiry. See the <Link href="/privacy">privacy notice</Link>.</span></label>
       <div className="form-actions">

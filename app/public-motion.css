@@ -1,74 +1,85 @@
-/* Intro and scroll motion use transforms so the surrounding layout stays stable. */
 @keyframes intro-rise {
-  from { opacity: .74; transform: translateY(12px); }
+  from { opacity: .72; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes intro-photo {
-  from { transform: scale(1.035); }
+  from { transform: scale(1.045); }
   to { transform: scale(1); }
 }
 
 @keyframes gallery-switch {
-  from { opacity: .5; transform: scale(.99); }
+  from { opacity: .58; transform: scale(.987); }
   to { opacity: 1; transform: scale(1); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > * {
-    animation: intro-rise .56s cubic-bezier(.2, .65, .3, 1) both;
-  }
-
-  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > :nth-child(2) { animation-delay: .06s; }
-  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy, .retail-summary-intro) > :nth-child(3) { animation-delay: .12s; }
-  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy) > :nth-child(n + 4) { animation-delay: .18s; }
-  .hero-copy > .proof-row { animation-delay: .22s; }
-
-  :is(.hero-image-wrap .cover-image, .page-hero-photo, .listing-hero-visual .cover-image, .market-hero-map img) {
-    animation: intro-photo .9s cubic-bezier(.2, .65, .3, 1) both;
-  }
-
-  .scroll-reveal[data-visible="true"]:not(:focus-within) {
-    animation: intro-rise .62s var(--reveal-delay, 0ms) cubic-bezier(.2, .65, .3, 1) both;
-  }
-
-  .retail-product-stage img { animation: gallery-switch .28s ease-out both; }
-
-  :is(.application-card, .retail-catalog-grid article, .retail-related a) {
-    transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
-  }
-
-  :is(.retail-catalog-image img, .retail-related a img) { transition: transform .36s cubic-bezier(.2, .65, .3, 1); }
-}
-
 :is(.application-card, .retail-catalog-grid article, .retail-related a):focus-within {
-  border-color: #bd947c;
-  box-shadow: 0 8px 24px rgb(70 43 25 / 11%);
+  border-color: #b4886d;
+  box-shadow: 0 8px 24px rgb(70 43 25 / 10%);
 }
 
 :is(.application-card, .retail-catalog-grid article, .retail-related a):active { border-color: var(--clay); }
 
 @media (hover: hover) and (pointer: fine) {
   :is(.application-card, .retail-catalog-grid article, .retail-related a):hover {
-    border-color: #bd947c;
-    box-shadow: 0 12px 30px rgb(70 43 25 / 12%);
+    border-color: #b4886d;
+    box-shadow: 0 12px 29px rgb(70 43 25 / 12%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy,
+    .retail-summary-intro, .retail-catalog-intro, .quote-hero, .news-index-header) > * {
+    animation: intro-rise .58s var(--motion-ease) both;
+  }
+
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy,
+    .retail-summary-intro, .retail-catalog-intro, .quote-hero, .news-index-header) > :nth-child(2) { animation-delay: .055s; }
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy,
+    .retail-summary-intro, .quote-hero) > :nth-child(3) { animation-delay: .11s; }
+  :is(.hero-copy, .page-hero-animated .page-hero-copy, .listing-hero--visual .listing-hero-copy) > :nth-child(4) { animation-delay: .165s; }
+
+  :is(.hero-image-wrap .cover-image, .page-hero-photo, .listing-hero-visual .cover-image,
+    .market-hero-map img, .news-article-cover img) { animation: intro-photo .86s var(--motion-ease) both; }
+
+  .scroll-reveal[data-visible="true"]:not(:focus-within) {
+    animation: intro-rise .6s var(--reveal-delay, 0ms) var(--motion-ease) both;
+  }
+
+  .process-section[data-visible="true"] .process-list li {
+    animation: intro-rise .44s var(--step-delay, 0ms) var(--motion-ease) both;
+  }
+  .process-list li:nth-child(2) { --step-delay: .09s; }
+  .process-list li:nth-child(3) { --step-delay: .18s; }
+  .process-list li:nth-child(4) { --step-delay: .27s; }
+
+  .retail-product-stage img { animation: gallery-switch .29s var(--motion-ease) both; }
+
+  :is(.application-card, .retail-catalog-grid article, .retail-related a, .capability-grid article) {
+    transition: transform .24s var(--motion-ease), box-shadow .24s ease, border-color .24s ease;
+  }
+  :is(.retail-catalog-image img, .retail-related a img, .news-index-image img, .card-image) {
+    transition: transform .38s var(--motion-ease);
+  }
+  :is(.hero-actions .text-link, .application-card-copy a, .news-index-read) svg {
+    transition: transform .23s var(--motion-ease);
+  }
+  .nav-mega-trigger button svg, .retail-category-filter summary svg {
+    transition: rotate .2s var(--motion-ease), transform .2s var(--motion-ease);
   }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.application-card, .retail-catalog-grid article, .retail-related a):hover {
-    transform: translateY(-3px);
-  }
-
-  .retail-catalog-grid article:hover .retail-catalog-image img,
-  .retail-related a:hover img { transform: scale(1.025); }
-
-  :is(.application-card:hover .card-image, .showcase-card:hover .cover-image,
-    .event-gallery figure:hover .cover-image) { transform: scale(1.035); }
+  :is(.application-card, .retail-catalog-grid article, .retail-related a):hover { transform: translateY(-4px); }
+  :is(.retail-catalog-grid article:hover .retail-catalog-image img, .retail-related a:hover img,
+    .application-card:hover .card-image, .news-index-card:hover .news-index-image img,
+    .showcase-card:hover .cover-image, .event-gallery figure:hover .cover-image) { transform: scale(1.028); }
+  :is(.hero-actions .text-link, .application-card-copy a, .news-index-read):hover svg { transform: translateX(3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress { display: none; }
+  .page-loading span { animation: none; }
   .button:is(:hover, :active, :focus-visible),
   .capability-grid article:hover,
   .showcase-card:hover .cover-image { transform: none; }
