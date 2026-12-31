@@ -9,7 +9,7 @@ function words(value: string) {
   return value.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 }
 
-export function productDisplayTitle(product: RetailProduct) {
+export function productDisplayTitle(product: Pick<RetailProduct, "source_provider" | "title" | "detail" | "content_categories">) {
   const title = product.source_provider === "alibaba"
     ? product.title.replace(/^(?:(?:factory supply|manufacturer bulk sale|wholesale|hot selling|bulk sale)\s+)+/i, "").trim() || product.title
     : product.title;
