@@ -6,12 +6,21 @@ import { normalizeDetail, type RetailProduct, type RetailVariant } from "@/lib/r
 const productSelect = "id,title,slug,subtitle,badge,summary,content,application,category_id,cover_url,hero_url,gallery,detail,attachment_url,seo_title,seo_description,status,retail_enabled,is_demo,source_provider,content_categories(name,slug,is_enabled,show_in_nav,deleted_at)";
 
 export type ProductCategory = { id: string; name: string; slug: string; parent_id: string | null; sort_order: number; is_enabled?: boolean; show_in_nav?: boolean; deleted_at?: string | null };
-export type CatalogResult = { items: RetailProduct[]; total: number; page: number; unavailable: boolean };
+// Catalog cards use only the technical labels for display names. Full product
+// details and the checkout/stock reads continue to use their own projections.
+const cardSelect = "id,title,slug,summary,cover_url,hero_url,gallery,technical:detail->technical,retail_enabled,source_provider,content_categories(name,slug)";
+type CatalogCard = Pick<RetailProduct, "id" | "title" | "slug" | "summary" | "cover_url" | "hero_url" | "gallery" | "retail_enabled" | "source_provider" | "content_categories" | "detail" | "variants">;
+type CardRow = Omit<CatalogCard, "variants" | "detail" | "gallery"> & { technical: unknown; gallery: unknown };
+
+export type CatalogResult = { items: CatalogCard[]; total: number; page: number; unavailable: boolean };
 export const catalogPageSize = 12;
 
-type ProductRow = Omit<RetailProduct, "detail" | "variants"> & { detail: unknown; gallery: unknown };
+type ProductRow = Omit<RetailProduct, "detail" | "variants" | "gallery"> & { detail: unknown; gallery: unknown };
 
-async function hydrateProducts(rows: ProductRow[], includeDisabled = false): Promise<RetailProduct[]> {
+async function hydrateProducts<T extends Pick<ProductRow, "id" | "retail_enabled" | "gallery" | "detail">>(
+  rows: T[],
+  includeDisabled = false,
+) {
   const ids = rows.filter((row) => includeDisabled || row.retail_enabled).map((row) => row.id);
   const response = ids.length ? await rest<RetailVariant[]>(
     `retail_variants?select=*&product_id=in.(${ids.join(",")})&order=sort_order.asc`,
@@ -89,14 +98,15 @@ export async function getRetailCatalogPage({ query = "", category = "", page = 1
     }
     const term = query.trim().replace(/[,%()*]/g, "").slice(0, 80);
     const searchFilter = term ? `&title=ilike.*${encodeURIComponent(term)}*` : "";
-    const base = `products?select=${productSelect}&status=eq.published&is_demo=eq.false${categoryFilter}${searchFilter}&order=published_at.desc,id.desc`;
-    const load = (pageNumber: number) => rest<ProductRow[]>(`${base}&limit=${catalogPageSize}&offset=${(pageNumber - 1) * catalogPageSize}`, { headers: { Prefer: "count=exact" } });
+    const base = `products?select=${cardSelect}&status=eq.published&is_demo=eq.false${categoryFilter}${searchFilter}&order=published_at.desc,id.desc`;
+    const load = (pageNumber: number) => rest<CardRow[]>(`${base}&limit=${catalogPageSize}&offset=${(pageNumber - 1) * catalogPageSize}`, { headers: { Prefer: "count=exact" } });
     let response = await load(requestedPage);
     const count = Number(response.response.headers.get("content-range")?.split("/")[1]);
     const total = Number.isFinite(count) ? count : response.data.length;
     const actualPage = Math.min(requestedPage, Math.max(1, Math.ceil(total / catalogPageSize)));
     if (actualPage !== requestedPage) response = await load(actualPage);
-    return { items: await hydrateProducts(response.data), total, page: actualPage, unavailable: false };
+    const rows = response.data.map(({ technical, ...row }) => ({ ...row, detail: { technical } }));
+    return { items: await hydrateProducts(rows), total, page: actualPage, unavailable: false };
   } catch { return { items: [], total: 0, page: requestedPage, unavailable: true }; }
 }
 
